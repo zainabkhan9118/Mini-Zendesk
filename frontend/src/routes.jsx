@@ -4,21 +4,28 @@ import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import TicketList from './pages/TicketList';
 import TicketDetail from './pages/TicketDetail';
+import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
+import { Toaster } from './components/ui/sonner';
 
 const AppRoutes = () => {
     return (
-        <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
+        <>
+            <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<SignUp />} />
 
-            <Route element={<ProtectedRoute />}>
-                <Route path="/tickets" element={<TicketList />} />
-                <Route path="/tickets/:id" element={<TicketDetail />} />
-            </Route>
+                <Route element={<ProtectedRoute />}>
+                    <Route element={<DashboardLayout />}>
+                        <Route path="/tickets" element={<TicketList />} />
+                        <Route path="/tickets/:id" element={<TicketDetail />} />
+                    </Route>
+                </Route>
 
-            <Route path="/" element={<Navigate to="/login" replace />} />
-        </Routes>
+                <Route path="/" element={<Navigate to="/login" replace />} />
+            </Routes>
+            <Toaster />
+        </>
     );
 };
 

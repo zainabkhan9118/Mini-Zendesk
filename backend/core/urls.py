@@ -46,4 +46,7 @@ user_patterns = [
     path("api/", include("users.urls")),
 ]
 
-urlpatterns = admin_patterns + auth_patterns + documentation_patterns + user_patterns
+urlpatterns = (admin_patterns + 
+               auth_patterns + 
+               documentation_patterns + 
+               user_patterns)
