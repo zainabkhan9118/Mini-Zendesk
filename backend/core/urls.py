@@ -8,7 +8,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from users.views import MeView
+from users.views import MeView, RegisterView
 
 # Admin URLs
 admin_patterns = [
@@ -25,9 +25,23 @@ auth_patterns = [
          TokenRefreshView.as_view(), 
          name="token_refresh"),
 
+    path("api/auth/register/", 
+         RegisterView.as_view(), 
+         name="register"),
+
     path("api/auth/me/", 
          MeView.as_view(), 
          name="me"),
+]
+
+# Ticket URLs
+ticket_patterns = [
+    path("api/tickets/", include("tickets.urls")),
+]
+
+# Comment URLs
+comment_patterns = [
+    path("api/comments/", include("comments.urls")),
 ]
 
 # API Documentation URLs
@@ -46,4 +60,9 @@ user_patterns = [
     path("api/", include("users.urls")),
 ]
 
-urlpatterns = admin_patterns + auth_patterns + documentation_patterns + user_patterns
+urlpatterns = (admin_patterns + 
+               auth_patterns + 
+               ticket_patterns +
+               comment_patterns +
+               documentation_patterns + 
+               user_patterns)

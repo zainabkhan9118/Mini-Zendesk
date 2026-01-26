@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/ui/card';
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { registerUser } from '../api/auth';
+import { toast } from 'sonner';
 
 const SignUp = () => {
+    const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
@@ -14,6 +17,7 @@ const SignUp = () => {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -26,8 +30,31 @@ const SignUp = () => {
             return;
         }
 
-        // Todo: Implement actual signup logic with API
-        console.log('Signup attempt with:', { username, firstName, lastName, email, password });
+        setLoading(true);
+        
+        try {
+            await registerUser({
+                username,
+                first_name: firstName,
+                last_name: lastName,
+                email,
+                password,
+                confirm_password: confirmPassword
+            });
+            
+            toast.success('Account created successfully! Please login.');
+            navigate('/login');
+        } catch (err) {
+            const errorMessage = err.response?.data?.username?.[0] || 
+                                err.response?.data?.email?.[0] || 
+                                err.response?.data?.password?.[0] || 
+                                err.response?.data?.detail || 
+                                'Registration failed. Please try again.';
+            setError(errorMessage);
+            toast.error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -46,7 +73,7 @@ const SignUp = () => {
                             <Input
                                 id="username"
                                 type="text"
-                                placeholder="johndoe"
+                                placeholder="zainab123"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
                                 required
@@ -57,7 +84,7 @@ const SignUp = () => {
                             <Input
                                 id="firstName"
                                 type="text"
-                                placeholder="John"
+                                placeholder="Zainab"
                                 value={firstName}
                                 onChange={(e) => setFirstName(e.target.value)}
                                 required
@@ -68,7 +95,7 @@ const SignUp = () => {
                             <Input
                                 id="lastName"
                                 type="text"
-                                placeholder="Doe"
+                                placeholder="Iqbal"
                                 value={lastName}
                                 onChange={(e) => setLastName(e.target.value)}
                                 required
@@ -131,8 +158,8 @@ const SignUp = () => {
                                 {error}
                             </div>
                         )}
-                        <Button type="submit" className="w-full">
-                            Sign Up
+                        <Button type="submit" className="w-full" disabled={loading}>
+                            {loading ? 'Creating account...' : 'Sign Up'}
                         </Button>
                     </form>
                 </CardContent>
