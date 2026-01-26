@@ -3,12 +3,21 @@ import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Ticket, PlusCircle, Settings } from 'lucide-react';
 import { cn } from '../../lib/utils'; // Assuming you have this utility
 
+import { useAuth } from '../../context/AuthContext';
+
 const Sidebar = () => {
-    const navItems = [
-        { name: 'Dashboard', path: '/tickets', icon: LayoutDashboard }, // Using /tickets as dashboard for now
-        { name: 'My Tickets', path: '/tickets', icon: Ticket },
-        // Add more items here based on roles later
-    ];
+    const { user } = useAuth();
+    const isAgentOrAdmin = user?.role === 'AGENT' || user?.role === 'ADMIN';
+
+    const navItems = isAgentOrAdmin
+        ? [
+            { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+            { name: 'All Tickets', path: '/tickets', icon: Ticket },
+        ]
+        : [
+            { name: 'My Tickets', path: '/tickets', icon: Ticket },
+            { name: 'Create Ticket', path: '/tickets/new', icon: PlusCircle },
+        ];
 
     return (
         <aside className="hidden w-64 flex-col border-r border-gray-200 bg-white md:flex">

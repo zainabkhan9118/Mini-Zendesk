@@ -1,15 +1,166 @@
-import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getTickets, deleteTicket } from '../api/tickets'; // Removed unused imports
+import { Card, CardContent } from '../components/ui/card';
+import { Spinner } from '../components/ui/spinner';
+import { useAuth } from '../context/AuthContext';
+import { cn } from '../lib/utils';
+import { toast } from 'sonner';
+import { Button } from '../components/ui/button';
 
 const TicketList = () => {
+    const [tickets, setTickets] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const { user } = useAuth();
+
+    useEffect(() => {
+        const fetchTickets = async () => {
+            try {
+                setLoading(true);
+                const data = await getTickets(currentPage);
+                setTickets(data.results);
+                // Calculate total pages from count
+                // Default page size is 10 as set in backend
+                setTotalPages(Math.ceil(data.count / 10));
+            } catch (error) {
+                console.error("Failed to fetch tickets", error);
+                toast.error("Failed to load tickets");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchTickets();
+    }, [currentPage]);
+
+    const handlePrevious = () => {
+        if (currentPage > 1) setCurrentPage(p => p - 1);
+    };
+
+    const handleNext = () => {
+        if (currentPage < totalPages) setCurrentPage(p => p + 1);
+    };
+
+    const handleDelete = async (id) => {
+
+        try {
+            await deleteTicket(id);
+            setTickets(tickets.filter(t => t.id !== id));
+            toast.success('Ticket deleted successfully');
+        } catch (error) {
+            console.error('Failed to delete ticket', error);
+            toast.error('Failed to delete ticket');
+        }
+
+    };
+
+    if (loading) {
+        return (
+            <div className="flex h-64 items-center justify-center">
+                <Spinner size="lg" />
+            </div>
+        );
+    }
+
     return (
-        <div className="p-8">
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
+                <h2 className="text-3xl font-bold tracking-tight">
+                    {user?.role === 'AGENT' || user?.role === 'ADMIN' ? 'All Tickets' : 'My Tickets'}
+                </h2>
+            </div>
             <Card>
-                <CardHeader>
-                    <CardTitle>My Tickets</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p>No tickets found (Placeholder).</p>
+                <CardContent className="p-0">
+                    <div className="relative w-full overflow-auto">
+                        <table className="w-full caption-bottom text-sm">
+                            <thead className="[&_tr]:border-b">
+                                <tr className="border-b transition-colors hover:bg-gray-100/50 data-[state=selected]:bg-gray-100">
+                                    <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Subject</th>
+                                    <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Status</th>
+                                    <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Priority</th>
+                                    <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Requested By</th>
+                                    <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Created</th>
+                                    <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="[&_tr:last-child]:border-0">
+                                {tickets.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={6} className="p-4 text-center text-gray-500">
+                                            No tickets found.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    tickets.map((ticket) => (
+                                        <tr key={ticket.id} className="border-b transition-colors hover:bg-gray-100/50">
+                                            <td className="p-4 align-middle">
+                                                <Link to={`/tickets/${ticket.id}`} className="font-medium text-blue-600 hover:underline">
+                                                    {ticket.subject}
+                                                </Link>
+                                            </td>
+                                            <td className="p-4 align-middle">
+                                                <span className={cn(
+                                                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                                                    ticket.status === 'NEW' && "bg-blue-100 text-blue-800",
+                                                    ticket.status === 'OPEN' && "bg-green-100 text-green-800",
+                                                    ticket.status === 'SOLVED' && "bg-gray-100 text-gray-800",
+                                                    ticket.status === 'CLOSED' && "bg-gray-800 text-white"
+                                                )}>
+                                                    {ticket.status}
+                                                </span>
+                                            </td>
+                                            <td className="p-4 align-middle capitalize">{ticket.priority.toLowerCase()}</td>
+                                            <td className="p-4 align-middle">{ticket.requester_name}</td>
+                                            <td className="p-4 align-middle text-gray-500">
+                                                {new Date(ticket.created_at).toLocaleDateString()}
+                                            </td>
+
+                                            <td className="p-4 align-middle flex items-center gap-3">
+                                                <Link to={`/tickets/${ticket.id}`} className="text-sm font-medium text-blue-600 hover:underline">
+                                                    View
+                                                </Link>
+                                                <Link to={`/tickets/${ticket.id}/edit`} className="text-sm font-medium text-blue-600 hover:underline">
+                                                    Edit
+                                                </Link>
+                                                <button
+                                                    onClick={() => handleDelete(ticket.id)}
+                                                    className="text-sm font-medium text-red-600 hover:underline cursor-pointer"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    {/* Pagination Controls */}
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-end space-x-2 py-4 px-4 border-t">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handlePrevious}
+                                disabled={currentPage === 1}
+                            >
+                                Previous
+                            </Button>
+                            <span className="text-sm text-gray-600">
+                                Page {currentPage} of {totalPages}
+                            </span>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleNext}
+                                disabled={currentPage === totalPages}
+                            >
+                                Next
+                            </Button>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
