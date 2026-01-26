@@ -12,3 +12,4 @@ dist/
 # IDEs
 .vscode/
 .idea/.DS_Store
+.DS_Store
