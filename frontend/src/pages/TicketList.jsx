@@ -15,7 +15,7 @@ const TicketList = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [showMyQueue, setShowMyQueue] = useState(false);
 
-    // Day 10: Filtering & Search State
+    // Filtering & Search State
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
     const [priorityFilter, setPriorityFilter] = useState('');
@@ -97,7 +97,7 @@ const TicketList = () => {
             </div>
 
 
-            {/* Day 10: Filters & Search UI */}
+            {/* Filters & Search UI */}
             <Card className="p-4 bg-gray-50 border-dashed">
                 <div className="flex flex-col md:flex-row gap-4">
                     <div className="flex-1">
