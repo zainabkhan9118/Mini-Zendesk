@@ -1,4 +1,5 @@
-from rest_framework import generics, permissions
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import generics, permissions, filters
 from .models import Ticket
 from .serializers import TicketSerializer
 
@@ -6,6 +7,10 @@ from .serializers import TicketSerializer
 class TicketListCreateView(generics.ListCreateAPIView):
     serializer_class = TicketSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]  
+    filterset_fields = ['status', 'priority', 'assigned_to']
+    search_fields = ['subject', 'description']
 
     def get_queryset(self):
         user = self.request.user

@@ -1,8 +1,8 @@
 import api from '../lib/api';
 
 // Get all tickets
-export const getTickets = async (page = 1) => {
-    const response = await api.get(`/tickets/?page=${page}`);
+export const getTickets = async (params = { page: 1 }) => {
+    const response = await api.get(`/tickets/`, { params });
     return response.data;
 };
 
@@ -30,3 +30,4 @@ export const patchTicket = async (id, ticketData) => {
     const response = await api.patch(`/tickets/${id}/`, ticketData);
     return response.data;
 };
+

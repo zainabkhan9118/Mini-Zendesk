@@ -13,16 +13,30 @@ const TicketList = () => {
     const [loading, setLoading] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [showMyQueue, setShowMyQueue] = useState(false);
+
+    // Filtering & Search State
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
+    const [priorityFilter, setPriorityFilter] = useState('');
+
     const { user } = useAuth();
 
     useEffect(() => {
         const fetchTickets = async () => {
             try {
                 setLoading(true);
-                const data = await getTickets(currentPage);
+
+                const params = { page: currentPage };
+                if (showMyQueue) params.assigned_to = user.id;
+
+                // Apply Filters
+                if (search) params.search = search;
+                if (statusFilter) params.status = statusFilter;
+                if (priorityFilter) params.priority = priorityFilter;
+
+                const data = await getTickets(params);
                 setTickets(data.results);
-                // Calculate total pages from count
-                // Default page size is 10 as set in backend
                 setTotalPages(Math.ceil(data.count / 10));
             } catch (error) {
                 console.error("Failed to fetch tickets", error);
@@ -33,7 +47,7 @@ const TicketList = () => {
         };
 
         fetchTickets();
-    }, [currentPage]);
+    }, [currentPage, showMyQueue, user.id, search, statusFilter, priorityFilter]);
 
     const handlePrevious = () => {
         if (currentPage > 1) setCurrentPage(p => p - 1);
@@ -56,24 +70,96 @@ const TicketList = () => {
 
     };
 
-    if (loading) {
-        return (
-            <div className="flex h-64 items-center justify-center">
-                <Spinner size="lg" />
-            </div>
-        );
-    }
+    // if (loading) {
+    //     return (
+    //         <div className="flex h-64 items-center justify-center">
+    //             <Spinner size="lg" />
+    //         </div>
+    //     );
+    // }
 
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <h2 className="text-3xl font-bold tracking-tight">
-                    {user?.role === 'AGENT' || user?.role === 'ADMIN' ? 'All Tickets' : 'My Tickets'}
+                    {showMyQueue ? 'My Queue' : (user?.role === 'AGENT' || user?.role === 'ADMIN' ? 'All Tickets' : 'My Tickets')}
                 </h2>
+
+                {/* Agent "My Queue" Toggle */}
+                {(user?.role === 'AGENT' || user?.role === 'ADMIN') && (
+                    <Button
+                        variant={showMyQueue ? "default" : "outline"}
+                        onClick={() => { setShowMyQueue(!showMyQueue); setCurrentPage(1); }}
+                    >
+                        {showMyQueue ? "Show All Tickets" : "Show My Queue"}
+                    </Button>
+                )}
             </div>
+
+
+            {/* Filters & Search UI */}
+            <Card className="p-4 bg-gray-50 border-dashed">
+                <div className="flex flex-col md:flex-row gap-4">
+                    <div className="flex-1">
+                        <label className="text-xs font-semibold text-gray-500 uppercase">Search</label>
+                        <input
+                            type="text"
+                            placeholder="Search subject..."
+                            className="w-full mt-1 p-2 text-sm border rounded-md"
+                            value={search}
+                            onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+                        />
+                    </div>
+                    <div className="w-full md:w-48">
+                        <label className="text-xs font-semibold text-gray-500 uppercase">Status</label>
+                        <select
+                            className="w-full mt-1 p-2 text-sm border rounded-md bg-white"
+                            value={statusFilter}
+                            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                        >
+                            <option value="">All Statuses</option>
+                            <option value="NEW">New</option>
+                            <option value="OPEN">Open</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="SOLVED">Solved</option>
+                            <option value="CLOSED">Closed</option>
+                        </select>
+                    </div>
+                    <div className="w-full md:w-48">
+                        <label className="text-xs font-semibold text-gray-500 uppercase">Priority</label>
+                        <select
+                            className="w-full mt-1 p-2 text-sm border rounded-md bg-white"
+                            value={priorityFilter}
+                            onChange={(e) => { setPriorityFilter(e.target.value); setCurrentPage(1); }}
+                        >
+                            <option value="">All Priorities</option>
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+                    <div className="flex items-end">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => { setSearch(''); setStatusFilter(''); setPriorityFilter(''); setCurrentPage(1); }}
+                            className="text-gray-500"
+                        >
+                            Clear
+                        </Button>
+                    </div>
+                </div>
+            </Card>
+
             <Card>
                 <CardContent className="p-0">
                     <div className="relative w-full overflow-auto">
+                        {loading && (
+                             <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
+                                 <Spinner size="lg" />
+                             </div>
+                        )}
                         <table className="w-full caption-bottom text-sm">
                             <thead className="[&_tr]:border-b">
                                 <tr className="border-b transition-colors hover:bg-gray-100/50 data-[state=selected]:bg-gray-100">
@@ -81,6 +167,7 @@ const TicketList = () => {
                                     <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Status</th>
                                     <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Priority</th>
                                     <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Requested By</th>
+                                    <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Assigned To</th>
                                     <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Created</th>
                                     <th className="h-12 px-4 text-left align-middle font-medium text-gray-500">Actions</th>
                                 </tr>
@@ -113,6 +200,9 @@ const TicketList = () => {
                                             </td>
                                             <td className="p-4 align-middle capitalize">{ticket.priority.toLowerCase()}</td>
                                             <td className="p-4 align-middle">{ticket.requester_name}</td>
+                                            <td className="p-4 align-middle">
+                                                {ticket.assigned_to_name || <span className="text-gray-400 italic">Unassigned</span>}
+                                            </td>
                                             <td className="p-4 align-middle text-gray-500">
                                                 {new Date(ticket.created_at).toLocaleDateString()}
                                             </td>
@@ -163,7 +253,7 @@ const TicketList = () => {
                     )}
                 </CardContent>
             </Card>
-        </div>
+        </div >
     );
 };
 

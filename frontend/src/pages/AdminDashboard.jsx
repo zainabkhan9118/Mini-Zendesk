@@ -3,6 +3,7 @@ import { getTickets } from '../api/tickets';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Spinner } from '../components/ui/spinner';
 import { BarChart, Users, Ticket, CheckCircle, Clock } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const StatCard = ({ title, value, icon, color }) => {
     const Icon = icon;
@@ -24,6 +25,8 @@ const StatCard = ({ title, value, icon, color }) => {
 const AdminDashboard = () => {
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
+    const {user} = useAuth();
+    
 
     useEffect(() => {
         const fetchData = async () => {
@@ -31,7 +34,7 @@ const AdminDashboard = () => {
                 // In a real app we might have a dedicated /stats endpoint
                 // For now, we fetch all tickets and calculate client-side
                 const data = await getTickets();
-                setTickets(data);
+                setTickets(data.results || []);
             } catch (error) {
                 console.error("Failed to fetch admin data", error);
             } finally {
@@ -50,7 +53,9 @@ const AdminDashboard = () => {
 
     return (
         <div className="space-y-8">
-            <h2 className="text-3xl font-bold tracking-tight">Admin Dashboard</h2>
+            <h2 className="text-3xl font-bold tracking-tight">
+                {user?.role === 'ADMIN' ? 'Admin Dashboard' : 'Agent Dashboard'}
+            </h2>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <StatCard
