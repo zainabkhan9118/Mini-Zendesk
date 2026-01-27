@@ -2,7 +2,7 @@ from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from .serializers import UserSerializer, UserRegistrationSerializer
-from .models import User # Added this to fix your current NameError
+from .models import User 
 
 class MeView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
@@ -25,7 +25,7 @@ class RegisterView(generics.CreateAPIView):
             'message': 'User registered successfully'
         }, status=status.HTTP_201_CREATED)
 
-# This ViewSet enables the Assignee Dropdown for Day 9
+# This ViewSet enables the Assignee Dropdown 
 class UserViewSet(viewsets.ReadOnlyModelViewSet):
     """
     ViewSet to list users. Used by the frontend to find Agents for assignment.
@@ -35,6 +35,6 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     # Only authenticated users (Agents/Admins) should list users
     permission_classes = [permissions.IsAuthenticated]
     
-    # Enable role-based filtering for Day 9 & 10 
+    # Enable role-based filtering 
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['role']

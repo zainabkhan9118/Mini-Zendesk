@@ -3,7 +3,7 @@ from .models import Ticket
 
 class TicketSerializer(serializers.ModelSerializer):
     requester_name = serializers.ReadOnlyField(source='requester.username')
-    # New for Day 9: Show the name of the assigned agent
+    #  Show the name of the assigned agent
     assigned_to_name = serializers.ReadOnlyField(source='assigned_to.username')
 
     class Meta:
