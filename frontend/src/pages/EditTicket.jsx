@@ -24,6 +24,8 @@ const EditTicket = () => {
         status: 'NEW'
     });
 
+    const isRequester = user?.role === 'REQUESTER' && !['OPEN', 'NEW'].includes(formData.status);
+
     useEffect(() => {
         const fetchTicket = async () => {
             try {
@@ -76,6 +78,11 @@ const EditTicket = () => {
 
     return (
         <div className="max-w-2xl mx-auto">
+            {isRequester && (
+                <div className="mb-4 p-4 rounded-md bg-yellow-100 text-yellow-800">
+                    You cannot edit the details of a ticket once it is Solved or Closed.
+                </div>
+            )}
             <Card>
                 <CardHeader>
                     <CardTitle>Edit Ticket #{id}</CardTitle>
@@ -87,6 +94,7 @@ const EditTicket = () => {
                             <Input
                                 id="subject"
                                 value={formData.subject}
+                                disabled={isRequester}
                                 onChange={handleChange}
                                 required
                             />
@@ -97,6 +105,7 @@ const EditTicket = () => {
                                 id="description"
                                 className="flex min-h-[120px] w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-white placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                                 value={formData.description}
+                                disabled={isRequester}
                                 onChange={handleChange}
                                 required
                             />
@@ -108,6 +117,7 @@ const EditTicket = () => {
                                     id="priority"
                                     className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                                     value={formData.priority}
+                                    disabled={isRequester}
                                     onChange={handleChange}
                                 >
                                     <option value="LOW">Low</option>
@@ -124,6 +134,7 @@ const EditTicket = () => {
                                         id="status"
                                         className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                                         value={formData.status}
+                                        disabled={isRequester}
                                         onChange={handleChange}
                                     >
                                         <option value="NEW">New</option>
@@ -140,9 +151,13 @@ const EditTicket = () => {
                         <Button type="button" variant="outline" onClick={() => navigate('/tickets')}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={submitting}>
-                            {submitting ? 'Saving...' : 'Save Changes'}
-                        </Button>
+                        
+                        {!isRequester && (
+                            <Button type="submit" disabled={submitting}>
+                                {submitting ? 'Saving...' : 'Save Changes'}
+                            </Button>
+                        )}
+                        
                     </CardFooter>
                 </form>
             </Card>

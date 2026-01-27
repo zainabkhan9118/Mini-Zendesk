@@ -20,4 +20,10 @@ class CommentViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         # Automatically set the author to the logged-in user
-        serializer.save(author=self.request.user)
+        comment = serializer.save(author=self.request.user)
+        
+        # Day 7 Requirement: If a REQUESTER replies to a SOLVED/CLOSED ticket, reopen it
+        ticket = comment.ticket
+        if self.request.user.role == 'REQUESTER' and ticket.status in ['SOLVED', 'CLOSED']:
+            ticket.status = 'OPEN'
+            ticket.save()
