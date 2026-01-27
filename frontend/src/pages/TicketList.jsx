@@ -47,7 +47,7 @@ const TicketList = () => {
         };
 
         fetchTickets();
-    }, [currentPage, showMyQueue, user.id]);
+    }, [currentPage, showMyQueue, user.id, search, statusFilter, priorityFilter]);
 
     const handlePrevious = () => {
         if (currentPage > 1) setCurrentPage(p => p - 1);
@@ -70,13 +70,13 @@ const TicketList = () => {
 
     };
 
-    if (loading) {
-        return (
-            <div className="flex h-64 items-center justify-center">
-                <Spinner size="lg" />
-            </div>
-        );
-    }
+    // if (loading) {
+    //     return (
+    //         <div className="flex h-64 items-center justify-center">
+    //             <Spinner size="lg" />
+    //         </div>
+    //     );
+    // }
 
     return (
         <div className="space-y-6">
@@ -155,6 +155,11 @@ const TicketList = () => {
             <Card>
                 <CardContent className="p-0">
                     <div className="relative w-full overflow-auto">
+                        {loading && (
+                             <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
+                                 <Spinner size="lg" />
+                             </div>
+                        )}
                         <table className="w-full caption-bottom text-sm">
                             <thead className="[&_tr]:border-b">
                                 <tr className="border-b transition-colors hover:bg-gray-100/50 data-[state=selected]:bg-gray-100">
