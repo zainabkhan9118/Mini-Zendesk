@@ -22,7 +22,7 @@ A simplified ticketing system connected to a Django REST Framework backend and a
 
 2. Create and activate a virtual environment:
    ```bash
-   python -m venv venv
+   python3 -m venv venv
    source venv/bin/activate  
    ```
 
@@ -33,17 +33,17 @@ A simplified ticketing system connected to a Django REST Framework backend and a
 
 4. Run migrations:
    ```bash
-   python manage.py migrate
+   python3 manage.py migrate
    ```
 
 5. (Optional) Seed the database with sample users:
    ```bash
-   python manage.py seed_users
+   python3 manage.py seed_users
    ```
 
 6. Start the development server:
    ```bash
-   python manage.py runserver
+   python3 manage.py runserver
    ```
    The API will be available at http://localhost:8000.
 
