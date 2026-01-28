@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
+import { useSearchParams } from 'react-router-dom';
 
 const TicketList = () => {
     const [tickets, setTickets] = useState([]);
@@ -15,39 +16,46 @@ const TicketList = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [showMyQueue, setShowMyQueue] = useState(false);
 
+    const [searchParams, setSearchParams] = useSearchParams();
+
     // Filtering & Search State
     const [search, setSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '');
     const [priorityFilter, setPriorityFilter] = useState('');
 
     const { user } = useAuth();
 
-    useEffect(() => {
-        const fetchTickets = async () => {
-            try {
-                setLoading(true);
+useEffect(() => {
+    const fetchTickets = async () => {
+        try {
+            setLoading(true);
 
-                const params = { page: currentPage };
-                if (showMyQueue) params.assigned_to = user.id;
+            // 1. Initialize params with the current page
+            const params = { page: currentPage };
+            if (showMyQueue) params.assigned_to = user.id;
 
-                // Apply Filters
-                if (search) params.search = search;
-                if (statusFilter) params.status = statusFilter;
-                if (priorityFilter) params.priority = priorityFilter;
+            // 2. Add the filters to the API 'params' object
+            if (statusFilter) params.status = statusFilter;
+            if (priorityFilter) params.priority = priorityFilter;
+            if (search) params.search = search;
 
-                const data = await getTickets(params);
-                setTickets(data.results);
-                setTotalPages(Math.ceil(data.count / 10));
-            } catch (error) {
-                console.error("Failed to fetch tickets", error);
-                toast.error("Failed to load tickets");
-            } finally {
-                setLoading(false);
-            }
-        };
+            // 3. Update the URL for persistence (optional but good for UX)
+            setSearchParams(params);
 
-        fetchTickets();
-    }, [currentPage, showMyQueue, user.id, search, statusFilter, priorityFilter]);
+            // 4. Now the API call actually sends status/priority/search to the backend
+            const data = await getTickets(params);
+            setTickets(data.results);
+            setTotalPages(Math.ceil(data.count / 10));
+        } catch (error) {
+            console.error("Failed to fetch tickets", error);
+            toast.error("Failed to load tickets");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    fetchTickets();
+}, [currentPage, showMyQueue, user.id, search, statusFilter, priorityFilter]);
 
     const handlePrevious = () => {
         if (currentPage > 1) setCurrentPage(p => p - 1);

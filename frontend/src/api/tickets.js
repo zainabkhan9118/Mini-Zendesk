@@ -31,3 +31,8 @@ export const patchTicket = async (id, ticketData) => {
     return response.data;
 };
 
+//GET TICKET SUMMARY
+export const getTicketSummary = async() => {
+    const response = await api.get(`/tickets/summary`);
+    return response.data
+}

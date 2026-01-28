@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { getTickets } from '../api/tickets';
+import { getTicketSummary } from '../api/tickets';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Spinner } from '../components/ui/spinner';
-import { BarChart, Users, Ticket, CheckCircle, Clock } from 'lucide-react';
+import { BarChart, Users, Ticket, CheckCircle, Clock, AlertCircle, PlayCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
-const StatCard = ({ title, value, icon, color }) => {
+const StatCard = ({ title, value, icon, color, onClick }) => {
     const Icon = icon;
     return (
-        <Card>
+        <Card 
+            onClick={onClick} 
+            className={onClick ? "cursor-pointer hover:bg-gray-50 transition-colors" : ""}
+        >
             <CardContent className="flex items-center p-6">
                 <div className={`flex h-12 w-12 items-center justify-center rounded-full ${color}`}>
                     <Icon className="h-6 w-6 text-white" />
@@ -23,18 +27,18 @@ const StatCard = ({ title, value, icon, color }) => {
 };
 
 const AdminDashboard = () => {
-    const [tickets, setTickets] = useState([]);
+    const [stats, setStats] = useState({ total: 0, new: 0, open: 0, pending: 0, solved: 0, urgent: 0 });
     const [loading, setLoading] = useState(true);
     const {user} = useAuth();
-    
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchData = async () => {
             try {
                 // In a real app we might have a dedicated /stats endpoint
                 // For now, we fetch all tickets and calculate client-side
-                const data = await getTickets();
-                setTickets(data.results || []);
+                const data = await getTicketSummary();
+                setStats(data);
             } catch (error) {
                 console.error("Failed to fetch admin data", error);
             } finally {
@@ -46,11 +50,7 @@ const AdminDashboard = () => {
 
     if (loading) return <div className="flex justify-center p-12"><Spinner size="lg" /></div>;
 
-    const totalTickets = tickets.length;
-    const openTickets = tickets.filter(t => t.status === 'OPEN' || t.status === 'NEW').length;
-    const solvedTickets = tickets.filter(t => t.status === 'SOLVED' || t.status === 'CLOSED').length;
-    const urgentTickets = tickets.filter(t => t.priority === 'URGENT').length;
-
+   
     return (
         <div className="space-y-8">
             <h2 className="text-3xl font-bold tracking-tight">
@@ -60,27 +60,38 @@ const AdminDashboard = () => {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     title="Total Tickets"
-                    value={totalTickets}
+                    value={stats.total}
                     icon={Ticket}
                     color="bg-blue-500"
+                    
                 />
                 <StatCard
                     title="Open Tickets"
-                    value={openTickets}
-                    icon={Clock}
+                    value={stats.new}
+                    icon={AlertCircle}
+                    color="bg-blue-600"
+                    onClick={() => navigate('/tickets?status=OPEN')}
+                />
+                <StatCard
+                    title="New Tickets"
+                    value={stats.open}
+                    icon={PlayCircle}
                     color="bg-yellow-500"
+                    onClick={() => navigate('/tickets?status=NEW')}
                 />
                 <StatCard
                     title="Solved Tickets"
-                    value={solvedTickets}
+                    value={stats.solved}
                     icon={CheckCircle}
                     color="bg-green-500"
+                    onClick={() => navigate('/tickets?status=SOLVED')}
                 />
                 <StatCard
                     title="Urgent Issues"
-                    value={urgentTickets}
+                    value={stats.urgent}
                     icon={BarChart}
                     color="bg-red-500"
+                    onClick={() => navigate('/tickets?status=URGENT')}
                 />
             </div>
 
