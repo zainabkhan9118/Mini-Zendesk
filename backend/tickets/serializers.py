@@ -1,25 +1,44 @@
 from rest_framework import serializers
 from .models import Ticket
 
+
 class TicketSerializer(serializers.ModelSerializer):
-    # We make requester read-only so it's automatically set to the logged-in user
     requester_name = serializers.ReadOnlyField(source='requester.username')
+    #  Show the name of the assigned agent
+    assigned_to_name = serializers.ReadOnlyField(source='assigned_to.username')
 
     class Meta:
         model = Ticket
         fields = [
-            'id', 'subject', 'description', 'status',
-            'priority', 'requester', 'requester_name',
-            'created_at', 'updated_at'
+            'id', 'subject', 'description', 'status', 
+            'priority', 'category', 'requester', 'requester_name', 
+            'assigned_to', 'assigned_to_name', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['requester']
+        # Requester is always set automatically in the view
+        read_only_fields = ['requester', 'created_at', 'updated_at']
 
-    def validate_status(self, value):
+    def validate(self, data):
         user = self.context['request'].user
-        if user.role == 'REQUESTER':
-             # If role is REQUESTER, they cannot change status from what it is.
-             # However, in a serializer update, we might not have easy access to the instance's previous value in field validation without lookup.
-             # Easier: check if instance exists and value is different.
-             if self.instance and self.instance.status != value:
-                 raise serializers.ValidationError("Requesters cannot change ticket status.")
-        return value
+        instance = self.instance 
+
+        if instance and user.role == 'REQUESTER':
+            # If the ticket is already Solved or Closed, block ALL edits 
+            if instance.status in ['SOLVED', 'CLOSED']:
+                raise serializers.ValidationError(
+                    "This ticket is finalized. You cannot make any further changes."
+                )
+
+            # Requesters can NEVER change these fields 
+            forbidden_fields = ['status', 'priority', 'assigned_to']
+            for field in forbidden_fields:
+                if field in data and data[field] != getattr(instance, field):
+                    raise serializers.ValidationError(
+                        {field: f"Requesters are not allowed to change the {field}."}
+                    )   
+        # Only Agents and Admins can set or change the 'assigned_to' field 
+        if 'assigned_to' in data and user.role not in ['AGENT', 'ADMIN']:
+            raise serializers.ValidationError(
+                 {"assigned_to": "Only agents or admins can assign tickets."}
+             )
+
+        return data

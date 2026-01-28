@@ -55,9 +55,11 @@ documentation_patterns = [
 ]
 
 
+
 # User URLs
 user_patterns = [
-    path("api/", include("users.urls")),
+    # Change "api/" to "api/users/"
+    path("api/users/", include("users.urls")), 
 ]
 
 urlpatterns = (admin_patterns + 
