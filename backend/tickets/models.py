@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 
+
 class Ticket(models.Model):
     STATUS_CHOICES = (
         ('NEW', 'New'),
@@ -18,8 +19,16 @@ class Ticket(models.Model):
 
     subject = models.CharField(max_length=255) 
     description = models.TextField()
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='NEW') 
-    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='LOW')
+    status = models.CharField(
+        max_length=10, 
+        choices=STATUS_CHOICES, 
+        default='NEW'
+    ) 
+    priority = models.CharField(
+        max_length=10, 
+        choices=PRIORITY_CHOICES, 
+        default='LOW'
+    )
     
     #  Category tagging 
     category = models.CharField(max_length=50, default='GENERAL') 

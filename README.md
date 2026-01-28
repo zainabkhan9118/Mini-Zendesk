@@ -75,3 +75,8 @@ A simplified ticketing system connected to a Django REST Framework backend and a
 Once the backend is running, visit:
 - Swagger UI: http://localhost:8000/api/docs/
 - Schema: http://localhost:8000/api/schema/
+
+### Running Tests
+To run the automated test suite and verify permissions/business rules:
+1. Navigate to the backend: `cd backend`
+2. Run pytest: `pytest`
