@@ -1,7 +1,12 @@
-from django.urls import path
-from .views import TicketListCreateView, TicketDetailView
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import TicketViewSet
+
+# Create a router and register the ViewSet
+router = DefaultRouter()
+router.register(r'', TicketViewSet, basename='ticket')
 
 urlpatterns = [
-    path('', TicketListCreateView.as_view(), name='ticket-list-create'),
-    path('<int:pk>/', TicketDetailView.as_view(), name='ticket-detail'),
+    # This includes the list, detail, and our custom /summary/ action
+    path('', include(router.urls)),
 ]

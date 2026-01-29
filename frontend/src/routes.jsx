@@ -10,6 +10,7 @@ import TicketDetail from './pages/TicketDetail';
 import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import { Toaster } from './components/ui/sonner';
+import UserManagement from './pages/admin/UserManagement';
 
 const AppRoutes = () => {
     return (
@@ -25,6 +26,7 @@ const AppRoutes = () => {
                         <Route path="/tickets/:id" element={<TicketDetail />} />
                         <Route path="/tickets/:id/edit" element={<EditTicket />} />
                         <Route path="/admin" element={<AdminDashboard />} />
+                        <Route path="admin/users" element={<UserManagement />} />
                     </Route>
                 </Route>
 
