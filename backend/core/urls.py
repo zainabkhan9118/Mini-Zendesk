@@ -44,6 +44,10 @@ comment_patterns = [
     path("api/comments/", include("comments.urls")),
 ]
 
+attachment_patterns = [
+    path("api/attachments/", include("attachments.urls")),
+]
+
 # API Documentation URLs
 documentation_patterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
@@ -53,8 +57,6 @@ documentation_patterns = [
         name="swagger-ui",
     ),
 ]
-
-
 
 # User URLs
 user_patterns = [
@@ -67,4 +69,5 @@ urlpatterns = (admin_patterns +
                ticket_patterns +
                comment_patterns +
                documentation_patterns + 
+               attachment_patterns +
                user_patterns)

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Ticket
+from attachments.serializers import AttachmentSerializer
 
 
 class TicketSerializer(serializers.ModelSerializer):
@@ -7,12 +8,16 @@ class TicketSerializer(serializers.ModelSerializer):
     #  Show the name of the assigned agent
     assigned_to_name = serializers.ReadOnlyField(source='assigned_to.username')
 
+    # Attachments for a ticket 
+    attachments = AttachmentSerializer(many=True, read_only=True)
+
     class Meta:
         model = Ticket
         fields = [
             'id', 'subject', 'description', 'status', 
             'priority', 'category', 'requester', 'requester_name', 
-            'assigned_to', 'assigned_to_name', 'created_at', 'updated_at'
+            'assigned_to', 'assigned_to_name', 'attachments', 'created_at', 
+            'updated_at'
         ]
         # Requester is always set automatically in the view
         read_only_fields = ['requester', 'created_at', 'updated_at']

@@ -1,23 +1,43 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Ticket, PlusCircle, Settings } from 'lucide-react';
-import { cn } from '../../lib/utils'; // Assuming you have this utility
-
+import { 
+    LayoutDashboard, 
+    Ticket, 
+    PlusCircle, 
+    Users, // Add this
+    Settings 
+} from 'lucide-react';
+import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 
 const Sidebar = () => {
     const { user } = useAuth();
-    const isAgentOrAdmin = user?.role === 'AGENT' || user?.role === 'ADMIN';
+    
+    // Logic for role-based links
+    const navItems = [];
 
-    const navItems = isAgentOrAdmin
-        ? [
+    // All staff (Agents/Admins) see Dashboard and All Tickets
+    if (user?.role === 'AGENT' || user?.role === 'ADMIN') {
+        navItems.push(
             { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
-            { name: 'All Tickets', path: '/tickets', icon: Ticket },
-        ]
-        : [
+            { name: 'All Tickets', path: '/tickets', icon: Ticket }
+        );
+    }
+
+    // ONLY Admins see User Management
+    if (user?.role === 'ADMIN') {
+        navItems.push(
+            { name: 'Manage Agents', path: '/admin/users', icon: Users }
+        );
+    }
+
+    // ONLY Requesters see Create Ticket
+    if (user?.role === 'REQUESTER') {
+        navItems.push(
             { name: 'My Tickets', path: '/tickets', icon: Ticket },
-            { name: 'Create Ticket', path: '/tickets/new', icon: PlusCircle },
-        ];
+            { name: 'Create Ticket', path: '/tickets/new', icon: PlusCircle }
+        );
+    }
 
     return (
         <aside className="hidden w-64 flex-col border-r border-gray-200 bg-white md:flex">
@@ -29,6 +49,8 @@ const Sidebar = () => {
                     <NavLink
                         key={item.name}
                         to={item.path}
+                        
+                        end 
                         className={({ isActive }) =>
                             cn(
                                 "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
@@ -44,7 +66,7 @@ const Sidebar = () => {
                 ))}
             </nav>
             <div className="border-t border-gray-200 p-4">
-                <p className="text-xs text-gray-500">v1.0.0</p>
+                <p className="text-xs text-gray-500">Logged in as: <span className="font-bold uppercase">{user?.role}</span></p>
             </div>
         </aside>
     );

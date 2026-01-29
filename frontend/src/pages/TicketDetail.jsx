@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card'
 import { Button } from '../components/ui/button';
 import { Spinner } from '../components/ui/spinner';
 import { cn } from '../lib/utils';
-import { ArrowLeft, UserCircle } from 'lucide-react'; 
+import { ArrowLeft, UserCircle, Paperclip, Download, FileText } from 'lucide-react';
 import CommentSection from '../components/tickets/CommentSection';
 import AssigneeDropdown from '../components/tickets/AssigneeDropdown'; 
 import { useAuth } from '../context/AuthContext'; 
@@ -13,7 +13,7 @@ import { useAuth } from '../context/AuthContext';
 const TicketDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { user } = useAuth(); // Access current logged-in user
+    const { user } = useAuth(); 
     const [ticket, setTicket] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -88,6 +88,38 @@ const TicketDetail = () => {
                                     {ticket.description} 
                                 </div>
                             </div>
+
+                            {/* Attachment div */}
+                            {ticket.attachments && ticket.attachments.length > 0 && (
+                            <div className="pt-6 border-t border-gray-100">
+                                <div className="flex items-center gap-2 mb-3">
+                                    <Paperclip className="h-4 w-4 text-gray-500" />
+                                    <span className="text-gray-500 font-medium">Attachments</span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {ticket.attachments.map((file) => (
+                                        <a
+                                            key={file.id}
+                                            href={file.file} 
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 hover:border-blue-200 transition-all group"
+                                        >
+                                                <div className="flex items-center gap-3 overflow-hidden">
+                                                    <div className="bg-blue-50 p-2 rounded text-blue-600">
+                                                        <FileText className="h-4 w-4" />
+                                                    </div>
+                                                    <span className="text-sm font-medium text-gray-700 truncate">
+                                                        
+                                                        {file.file.split('/').pop()} 
+                                                    </span>
+                                                </div>
+                                                <Download className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -113,7 +145,7 @@ const TicketDetail = () => {
                                 </div>
                                 
                                 <div className="pt-4 border-t">
-                                    {/* US-09: Assignment Section (Only for Agents/Admins) */}
+                                    {/* Assignment Section (Only for Agents/Admins) */}
                                     {['AGENT', 'ADMIN'].includes(user?.role) ? (
                                         <AssigneeDropdown 
                                             ticketId={ticket.id} 
