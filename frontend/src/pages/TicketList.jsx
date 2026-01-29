@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getTickets, deleteTicket } from '../api/tickets'; // Removed unused imports
+import { getTickets, deleteTicket } from '../api/tickets'; 
 import { Card, CardContent } from '../components/ui/card';
 import { Spinner } from '../components/ui/spinner';
 import { useAuth } from '../context/AuthContext';
@@ -77,14 +77,6 @@ useEffect(() => {
         }
 
     };
-
-    // if (loading) {
-    //     return (
-    //         <div className="flex h-64 items-center justify-center">
-    //             <Spinner size="lg" />
-    //         </div>
-    //     );
-    // }
 
     return (
         <div className="space-y-6">

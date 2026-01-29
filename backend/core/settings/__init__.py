@@ -135,7 +135,7 @@ DATABASES = {
         'NAME': 'mini_zendesk_db',
         'USER': 'postgres',      
         'PASSWORD': '1234',  
-        'HOST': 'localhost',
+        'HOST': 'db',
         'PORT': '5432',
     }
 }

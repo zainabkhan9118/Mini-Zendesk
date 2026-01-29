@@ -35,8 +35,6 @@ const AdminDashboard = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // In a real app we might have a dedicated /stats endpoint
-                // For now, we fetch all tickets and calculate client-side
                 const data = await getTicketSummary();
                 setStats(data);
             } catch (error) {
