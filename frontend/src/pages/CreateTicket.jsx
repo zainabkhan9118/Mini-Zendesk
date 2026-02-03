@@ -6,11 +6,14 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../components/ui/card';
 import { toast } from 'sonner';
+import { createAttachments } from '../api/attachments';
+
 
 const CreateTicket = () => {
     const [subject, setSubject] = useState('');
     const [description, setDescription] = useState('');
     const [priority, setPriority] = useState('LOW');
+    const [file, setFile] = useState(null);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
@@ -19,7 +22,14 @@ const CreateTicket = () => {
         setLoading(true);
 
         try {
-            await createTicket({ subject, description, priority });
+            const ticket = await createTicket({ subject, description, priority });
+            if (file) {
+            const formData = new FormData();
+            formData.append('file', file);      
+            formData.append('ticket', ticket.id); 
+            
+            await createAttachments(formData); 
+        }
             toast.success('Ticket created successfully!');
             navigate('/tickets');
         } catch (error) {
@@ -72,6 +82,14 @@ const CreateTicket = () => {
                                 <option value="HIGH">High</option>
                                 <option value="URGENT">Urgent</option>
                             </select>
+                        </div>
+                        <div className="space-y-2 pt-2">
+                            <Label htmlFor="file">Attach Screenshot (Optional)</Label>
+                            <Input
+                                id="file"
+                                type="file"
+                                onChange={(e) => setFile(e.target.files[0])}
+                            />
                         </div>
                     </CardContent>
                     <CardFooter className="flex justify-end gap-2">
