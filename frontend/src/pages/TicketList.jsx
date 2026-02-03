@@ -21,7 +21,7 @@ const TicketList = () => {
     // Filtering & Search State
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '');
-    const [priorityFilter, setPriorityFilter] = useState('');
+    const [priorityFilter, setPriorityFilter] = useState(searchParams.get('priority' || ''));
 
     const { user } = useAuth();
 

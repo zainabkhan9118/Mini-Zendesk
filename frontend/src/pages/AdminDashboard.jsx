@@ -89,7 +89,7 @@ const AdminDashboard = () => {
                     value={stats.urgent}
                     icon={BarChart}
                     color="bg-red-500"
-                    onClick={() => navigate('/tickets?status=URGENT')}
+                    onClick={() => navigate('/tickets?priority=URGENT')}
                 />
             </div>
 
